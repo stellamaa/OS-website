@@ -232,7 +232,7 @@ export default function Home({ home }: { home: HomeData | null }) {
               src={osLogo}
               alt=""
               priority
-              className="h-6 w-auto md:h-6 4xl:h-11"
+              className="h-5 w-auto md:h-[1.35rem] 4xl:h-10"
             />
           </AboutLink>
         </div>
@@ -240,14 +240,14 @@ export default function Home({ home }: { home: HomeData | null }) {
 
       {!hideChrome ? (
         <>
-          <div className="pointer-events-none absolute left-4 top-1/2 z-20 max-w-[40%] -translate-y-1/2 md:left-7">
-            <span className="block text-xs tracking-wide mix-blend-difference md:text-sm 4xl:text-2xl">
+          <div className="pointer-events-none absolute left-4 top-1/2 z-20 max-w-[40%] -translate-y-1/2 mix-blend-difference md:left-7">
+            <span className="block text-xs tracking-wide text-white md:text-sm 4xl:text-2xl">
               {activeTitle}
             </span>
           </div>
 
-          <div className="pointer-events-none absolute right-4 top-1/2 z-20 -translate-y-1/2 md:right-7">
-            <span className="text-xs tracking-wide mix-blend-difference md:text-sm 4xl:text-2xl">
+          <div className="pointer-events-none absolute right-4 top-1/2 z-20 -translate-y-1/2 mix-blend-difference md:right-7">
+            <span className="text-xs tracking-wide text-white md:text-sm 4xl:text-2xl">
               {activeIndex + 1}/{total}
             </span>
           </div>

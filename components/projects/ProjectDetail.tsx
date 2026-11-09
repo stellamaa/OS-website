@@ -256,7 +256,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
       {!handoffChrome ? (
         <div className="absolute inset-x-0 top-5 z-20 flex justify-center mix-blend-difference md:top-8 4xl:top-10">
           <AboutLink aria-label="About" className="hover:opacity-60">
-            <Image src={osLogo} alt="" priority className="h-6 w-auto md:h-6 4xl:h-11" />
+            <Image src={osLogo} alt="" priority className="h-5 w-auto md:h-[1.35rem] 4xl:h-10" />
           </AboutLink>
         </div>
       ) : null}

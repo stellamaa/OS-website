@@ -77,6 +77,21 @@ export default function About({ projects }: { projects: AboutProjectItem[] }) {
     }
   }, [projects, updateActiveFromScroll])
 
+  // Wheel / trackpad anywhere on About drives the project list
+  useEffect(() => {
+    const list = scrollRef.current
+    if (!list) return
+
+    const onWheel = (event: WheelEvent) => {
+      if (list.contains(event.target as Node)) return
+      event.preventDefault()
+      list.scrollTop += event.deltaY
+    }
+
+    window.addEventListener('wheel', onWheel, { passive: false })
+    return () => window.removeEventListener('wheel', onWheel)
+  }, [projects.length])
+
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-white text-black">
         {/* Background: stacked project images crossfade on hover / mobile scroll */}
@@ -106,21 +121,14 @@ export default function About({ projects }: { projects: AboutProjectItem[] }) {
           />
         </div>
 
-        {/*
-          Plain black text — no mix-blend, so the blurry image never recolors it.
-          Logo sits on top and difference-blends against this text + the image.
-        */}
         <div className="relative flex h-full w-full flex-col px-5 py-5 md:px-7 md:py-8">
           <div className="relative flex min-h-0 flex-1 flex-col md:flex-row md:items-stretch md:justify-between md:gap-10">
             {/* Desktop left column */}
             <div className="relative hidden min-h-0 shrink-0 flex-col md:flex md:h-full md:w-[34%] md:max-w-[28rem] 4xl:max-w-[52rem] 4xl:top-15 4xl:left-10">
               {/* Spacer matching logo size so intro stays below the overlaid logo */}
-              <div className="h-[1.35rem] 4xl:h-15" aria-hidden />
-              {/* <p className="mt-4 max-w-[20rem] text-2xl leading-5 tracking-wide text-black md:max-w-[28rem] 4xl:max-w-[52rem] 4xl:text-5xl 4xl:leading-15">
-                is an architecture studio founded in 2021.
-              </p> */}
+              <div className="h-4 4xl:h-10" aria-hidden />
 
-              <div className="mt-auto flex flex-col gap-0 pt-10 text-sm tracking-wide text-black 4xl:text-4xl 4xl:pb-12 4xl:pl-5">
+              <div className="mt-auto flex flex-col gap-0 pt-10 text-sm tracking-wide text-white mix-blend-difference 4xl:pb-12 4xl:pl-5 4xl:text-4xl">
                 {CONTACT_LINKS.map((link) => (
                   <a key={link.label} href={link.href} className="hover:opacity-60">
                     {link.label}
@@ -133,11 +141,7 @@ export default function About({ projects }: { projects: AboutProjectItem[] }) {
               ref={scrollRef}
               className="about-projects-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain md:ml-auto md:mr-10 md:h-full md:w-[38%] md:max-w-[34rem] md:shrink-0 md:pr-4 4xl:max-w-[50rem]"
             >
-              {/* <p className="max-w-[25rem] pt-10 text-3xl leading-8 tracking-wide text-black md:hidden">
-                is an architecture studio founded in 2021.
-              </p> */}
-
-              <ul className="mt-8 flex flex-col gap-3 pb-24 md:mt-0 md:gap-4 md:pb-4">
+              <ul className="mt-8 flex flex-col gap-3 pb-24 text-white mix-blend-difference md:mt-0 md:gap-4 md:pb-4">
                 {projects.map((project, index) => {
                   const title = (project.title || 'Untitled')
                   const projectNumber = String(index + 1).padStart(3, '0')
@@ -146,7 +150,7 @@ export default function About({ projects }: { projects: AboutProjectItem[] }) {
                     <li key={project._id} data-project-id={project._id}>
                       <button
                         type="button"
-                        className="w-full cursor-default text-left text-black"
+                        className="w-full cursor-default text-left"
                         onMouseEnter={() => {
                           if (isDesktopViewport()) setActiveId(project._id)
                         }}
@@ -180,7 +184,7 @@ export default function About({ projects }: { projects: AboutProjectItem[] }) {
           </div>
 
           {/* Mobile contacts */}
-          <div className="absolute bottom-5 left-5 flex flex-col gap-1 text-[11px] tracking-wide text-black md:hidden">
+          <div className="absolute bottom-5 left-5 z-10 flex flex-col gap-1 text-[11px] tracking-wide text-white mix-blend-difference md:hidden">
             {CONTACT_LINKS.map((link) => (
               <a key={link.label} href={link.href} className="hover:opacity-60">
                 {link.label}
@@ -189,17 +193,13 @@ export default function About({ projects }: { projects: AboutProjectItem[] }) {
           </div>
         </div>
 
-        {/*
-          Logo on top — only element with mix-blend-difference.
-          Reacts to the image and to black text underneath; body text stays solid black.
-        */}
         <button
           type="button"
-          aria-label="Close"
+          aria-label="Back to home"
           onClick={leaveAbout}
           className="absolute left-5 top-5 z-50 mix-blend-difference hover:opacity-60 md:left-7 md:top-8"
         >
-          <OficinaSateliteLogo />
+          <OficinaSateliteLogo className="pointer-events-none" />
         </button>
 
         <button
