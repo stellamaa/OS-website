@@ -15,7 +15,7 @@ export type AboutProjectItem = {
 }
 
 const CONTACT_LINKS = [
-  { label: 'Mail', href: 'mailto:hello@oficinasatelite.com' },
+  { label: 'Comissions', href: 'mailto:hello@oficinasatelite.com' },
   { label: 'Press', href: 'mailto:press@oficinasatelite.com' },
   { label: 'Applications', href: 'mailto:applications@oficinasatelite.com' },
 ] as const
