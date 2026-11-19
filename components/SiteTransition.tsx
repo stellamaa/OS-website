@@ -14,7 +14,7 @@ import {
 import { usePathname, useRouter } from 'next/navigation'
 
 import AboutLink from '@/components/AboutLink'
-import osLogo from '@/public/assets/og-logo.svg'
+import osLogo from '@/public/assets/os-logo.png'
 
 /** Flip to true to restore About slide + project fall/fade handoffs */
 export const SITE_TRANSITIONS_ENABLED = false

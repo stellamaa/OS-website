@@ -10,7 +10,7 @@ import {
   SITE_TRANSITIONS_ENABLED,
   useSiteTransition,
 } from '@/components/SiteTransition'
-import osLogo from '@/public/assets/og-logo.svg'
+import osLogo from '@/public/assets/os-logo.png'
 import { imageSrc, type SanityImageField } from '@/sanity/lib/image'
 
 export type DisplayMode = 'landscape' | 'portrait' | 'irregular'
@@ -21,6 +21,7 @@ export type ProjectBlock = {
   mediaType?: 'image' | 'video' | 'text' | 'spacer25' | 'spacer50' | null
   displayMode?: DisplayMode | null
   caption?: string | null
+  /** Overlay copy for this image/video — opens via the Text button */
   text?: string | null
   textMobile?: string | null
   image?: SanityImageField | null
@@ -101,24 +102,21 @@ export type ProjectDetailData = {
 }
 
 function blockIsValid(block: ProjectBlock) {
-  // Legacy empty-space blocks are ignored — use displayMode on images instead
-  if (isLegacySpacer(block)) return false
-  if (block.mediaType === 'video') return Boolean(block.videoUrl)
-  if (block.mediaType === 'text') {
-    return Boolean(block.text?.trim() || block.textMobile?.trim())
-  }
-  return Boolean(block.image?.asset || block.image?.url)
-}
-
-function isChromeHiddenBlock(block: ProjectBlock | undefined) {
-  if (!block) return false
-  return block.mediaType === 'text'
-}
-
-function isCountedMedia(block: ProjectBlock) {
+  // Legacy spacers + standalone text blocks are ignored
   if (isLegacySpacer(block) || block.mediaType === 'text') return false
   if (block.mediaType === 'video') return Boolean(block.videoUrl)
   return Boolean(block.image?.asset || block.image?.url)
+}
+
+function isCountedMedia(block: ProjectBlock) {
+  return blockIsValid(block)
+}
+
+function blockOverlayText(block: ProjectBlock | undefined, isDesktop: boolean) {
+  if (!block) return ''
+  const desktop = block.text?.trim() || ''
+  const mobile = block.textMobile?.trim() || ''
+  return isDesktop ? desktop || mobile : mobile || desktop
 }
 
 function objectPositionFromHotspot(hotspot?: { x?: number; y?: number } | null) {
@@ -147,6 +145,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
   const mediaTotal = mediaBlocks.length
   const firstMediaIndex = blocks.findIndex(isCountedMedia)
   const [activeIndex, setActiveIndex] = useState(firstMediaIndex >= 0 ? firstMediaIndex : 0)
+  const [textOpen, setTextOpen] = useState(false)
   const handoffChrome = SITE_TRANSITIONS_ENABLED && Boolean(projectChromeFlight)
   const [entered, setEntered] = useState(!SITE_TRANSITIONS_ENABLED || handoffChrome)
   const scrollRef = useRef<HTMLDivElement | null>(null)
@@ -215,14 +214,20 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
   }, [updateActiveFromScroll, isDesktop])
 
   const activeBlock = blocks[activeIndex]
-  const hideChrome = isChromeHiddenBlock(activeBlock)
-  const activeCaption = hideChrome ? '' : activeBlock?.caption?.trim() || ''
-  const projectName = (project.title || '')
+  const activeCaption = activeBlock?.caption?.trim() || ''
+  const projectName = project.title || ''
   const mediaIndex = mediaBlocks.findIndex((block) => block._key === activeBlock?._key)
+  const activeOverlayText = blockOverlayText(activeBlock, isDesktop)
+  const hasOverlayText = Boolean(activeOverlayText)
+
+  // Close the overlay when the active slide has no text
+  useEffect(() => {
+    if (!hasOverlayText) setTextOpen(false)
+  }, [hasOverlayText, activeBlock?._key])
 
   if (blocks.length === 0) {
     return (
-      <div className="flex h-[100dvh] w-full items-center justify-center bg-white text-black">
+      <div className="flex h-[100dvh] w-full items-center justify-center bg-[#DEDEDE] text-black">
         <p className="text-sm tracking-wide">Add page blocks in Sanity → Project</p>
       </div>
     )
@@ -230,7 +235,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
 
   return (
     <div
-      className="relative h-[100dvh] w-full overflow-hidden bg-white"
+      className="relative h-[100dvh] w-full overflow-hidden bg-[#DEDEDE]"
       style={
         SITE_TRANSITIONS_ENABLED
           ? {
@@ -261,10 +266,47 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
         </div>
       ) : null}
 
-      {!hideChrome && !handoffChrome ? (
+      {textOpen && hasOverlayText ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-16 z-20 px-8 mix-blend-difference md:bottom-20 md:left-7 md:right-auto md:px-0 4xl:bottom-28 4xl:left-15">
+          <p
+            className={
+              isDesktop
+                ? 'max-w-[50rem] whitespace-pre-line text-left text-base leading-[1.3] tracking-wide text-white 4xl:max-w-[95rem] 4xl:text-4xl 4xl:leading-13'
+                : 'max-w-md whitespace-pre-line text-left text-sm leading-5 tracking-wide text-white'
+            }
+          >
+            {activeOverlayText}
+          </p>
+        </div>
+      ) : null}
+
+      {!handoffChrome ? (
         <>
-          <div className="pointer-events-none absolute bottom-2 left-4 z-20 max-w-[40%] mix-blend-difference md:bottom-3 md:left-7">
-            <span className="block text-xs tracking-wide text-white md:text-sm 4xl:text-4xl">
+          <div className="absolute bottom-2 left-4 z-20 max-w-[40%] mix-blend-difference md:bottom-3 md:left-7">
+            {hasOverlayText ? (
+              <div className="mb-1 flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-pressed={textOpen}
+                  aria-label={textOpen ? 'Hide text' : 'Show text'}
+                  onClick={() => setTextOpen((open) => !open)}
+                  className="text-xs tracking-wide text-white hover:opacity-60 md:text-sm 4xl:text-4xl"
+                >
+                  Text
+                </button>
+                {textOpen ? (
+                  <button
+                    type="button"
+                    aria-label="Close text"
+                    onClick={() => setTextOpen(false)}
+                    className="text-xs leading-none tracking-wide text-white hover:opacity-60 md:text-sm 4xl:text-4xl"
+                  >
+                    ×
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            <span className="pointer-events-none block text-xs tracking-wide text-white md:text-sm 4xl:text-4xl">
               {projectName}
             </span>
           </div>
@@ -284,7 +326,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
       ) : null}
 
       {/* Caption can appear while title/counter are still in the flying handoff */}
-      {!hideChrome && handoffChrome && activeCaption ? (
+      {handoffChrome && activeCaption ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-2 z-20 flex justify-center px-16 mix-blend-difference md:bottom-3">
           <span className="block text-center text-xs tracking-wide text-white 4xl:text-4xl md:text-sm">
             {activeCaption}
@@ -298,35 +340,6 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
       >
         {blocks.map((block, index) => {
           const type = block.mediaType || 'image'
-
-          if (type === 'text') {
-            const desktopText = block.text?.trim() || ''
-            const mobileOnly = block.textMobile?.trim() || ''
-            // Mobile: always prefer textMobile; never show desktop copy on small screens when mobile text exists
-            const body = isDesktop
-              ? desktopText || mobileOnly
-              : mobileOnly || desktopText
-
-            if (!body) return null
-
-            return (
-              <section
-                key={block._key}
-                data-block-index={index}
-                className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center md:justify-start bg-white px-8 md:px-7"
-              >
-                <p
-                  className={
-                    isDesktop
-                      ? 'max-w-[50rem] whitespace-pre-line text-left text-base leading-[1.3] tracking-wide text-black 4xl:max-w-[95rem] 4xl:text-4xl 4xl:leading-13'
-                      : 'max-w-md whitespace-pre-line text-left text-sm leading-5 tracking-wide text-black'
-                  }
-                >
-                  {body}
-                </p>
-              </section>
-            )
-          }
 
           if (type === 'video' && block.videoUrl) {
             const mode = resolveDisplayMode(
@@ -345,8 +358,8 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
                   mobileIrregular
                     ? 'relative w-full shrink-0 snap-start leading-none'
                     : mobileLandscape
-                      ? 'relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-white leading-none'
-                      : 'relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-white'
+                      ? 'relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-[#DEDEDE] leading-none'
+                      : 'relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-[#DEDEDE]'
                 }
               >
                 <ProjectVideo
@@ -417,7 +430,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
                 <section
                   key={block._key}
                   data-block-index={index}
-                  className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-white leading-none"
+                  className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-[#DEDEDE] leading-none"
                 >
                   {src ? (
                     <Image
@@ -440,7 +453,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
               <section
                 key={block._key}
                 data-block-index={index}
-                className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-white leading-none"
+                className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-[#DEDEDE] leading-none"
               >
                 {src ? (
                   <Image
@@ -464,7 +477,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
               <section
                 key={block._key}
                 data-block-index={index}
-                className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-white"
+                className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-[#DEDEDE]"
               >
                 {src ? (
                   <Image
@@ -487,7 +500,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
             <section
               key={block._key}
               data-block-index={index}
-              className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center overflow-hidden bg-white"
+              className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center overflow-hidden bg-[#DEDEDE]"
             >
               {src ? (
                 <Image

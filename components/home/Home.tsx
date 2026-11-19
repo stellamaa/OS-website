@@ -10,7 +10,7 @@ import {
   SITE_TRANSITIONS_ENABLED,
   useSiteTransition,
 } from '@/components/SiteTransition'
-import osLogo from '@/public/assets/og-logo.svg'
+import osLogo from '@/public/assets/os-logo.png'
 import { imageSrc, type SanityImageField } from '@/sanity/lib/image'
 
 export type HomeSlide = {

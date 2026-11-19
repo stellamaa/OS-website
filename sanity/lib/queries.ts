@@ -1,3 +1,10 @@
+export const aboutQuery = /* groq */ `
+  *[_type == "about"][0]{
+    _id,
+    tagline
+  }
+`
+
 export const aboutProjectsQuery = /* groq */ `
   *[_type == "aboutProject"] | order(_createdAt desc) {
     _id,

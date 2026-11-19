@@ -1,7 +1,7 @@
 import type { StructureResolver } from 'sanity/structure'
-import { DocumentsIcon, ImageIcon, ImagesIcon } from '@sanity/icons'
+import { DocumentsIcon, ImageIcon, ImagesIcon, InfoOutlineIcon } from '@sanity/icons'
 
-const SINGLETONS = ['landing', 'home']
+const SINGLETONS = ['landing', 'home', 'about']
 const HIDDEN_TYPES = [
   ...SINGLETONS,
   'aboutProject',
@@ -21,6 +21,10 @@ export const structure: StructureResolver = (S) =>
         .title('Home Page')
         .icon(ImagesIcon)
         .child(S.document().schemaType('home').documentId('home').title('Home Page')),
+      S.listItem()
+        .title('About Page')
+        .icon(InfoOutlineIcon)
+        .child(S.document().schemaType('about').documentId('about').title('About Page')),
       S.divider(),
       S.listItem()
         .title('About Projects')

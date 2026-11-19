@@ -23,9 +23,9 @@ const project = defineType({
       title: 'Page blocks',
       type: 'array',
       description:
-        'Images, videos, and text. For each image/video pick Landscape, Portrait, or Irregular display.',
+        'Images and videos. Optional Text on each block shows as an overlay via the Text button. Pick Landscape, Portrait, or Irregular display.',
       of: [
-        defineArrayMember({ type: 'projectBlock', title: 'Image / Video / Text' }),
+        defineArrayMember({ type: 'projectBlock', title: 'Image / Video' }),
       ],
       options: {
         sortable: true,

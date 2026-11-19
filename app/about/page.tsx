@@ -1,8 +1,12 @@
 import { sanityClient } from '@/sanity/lib/client'
-import { aboutProjectsQuery } from '@/sanity/lib/queries'
-import About, { type AboutProjectItem } from '@/components/about/About'
+import { aboutProjectsQuery, aboutQuery } from '@/sanity/lib/queries'
+import About, { type AboutData, type AboutProjectItem } from '@/components/about/About'
 
 export default async function AboutPage() {
-  const projects = await sanityClient.fetch<AboutProjectItem[]>(aboutProjectsQuery)
-  return <About projects={projects ?? []} />
+  const [about, projects] = await Promise.all([
+    sanityClient.fetch<AboutData | null>(aboutQuery),
+    sanityClient.fetch<AboutProjectItem[]>(aboutProjectsQuery),
+  ])
+
+  return <About about={about} projects={projects ?? []} />
 }

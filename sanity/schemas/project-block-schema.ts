@@ -1,7 +1,7 @@
 import { defineType, defineField } from 'sanity'
-import { DocumentTextIcon, ImageIcon, PlayIcon } from '@sanity/icons'
+import { ImageIcon, PlayIcon } from '@sanity/icons'
 
-/** One full-viewport block on the project page: image, video, or text */
+/** One full-viewport block on the project page: image or video */
 const projectBlock = defineType({
   name: 'projectBlock',
   title: 'Project block',
@@ -15,7 +15,6 @@ const projectBlock = defineType({
         list: [
           { title: 'Image', value: 'image' },
           { title: 'Video', value: 'video' },
-          { title: 'Text', value: 'text' },
         ],
         layout: 'radio',
       },
@@ -27,7 +26,6 @@ const projectBlock = defineType({
       title: 'Caption',
       type: 'string',
       description: 'Shown centered at the bottom of the page for this block (e.g. “Fountain Detail”)',
-      hidden: ({ parent }) => parent?.mediaType === 'text',
     }),
     defineField({
       name: 'displayMode',
@@ -44,8 +42,6 @@ const projectBlock = defineType({
         layout: 'radio',
       },
       initialValue: 'landscape',
-      hidden: ({ parent }) =>
-        parent?.mediaType !== 'image' && parent?.mediaType !== 'video',
       validation: (rule) =>
         rule.custom((value, context) => {
           const parent = context.parent as { mediaType?: string } | undefined
@@ -100,23 +96,13 @@ const projectBlock = defineType({
     }),
     defineField({
       name: 'text',
-      title: 'Text (desktop)',
+      title: 'Text',
       type: 'text',
       rows: 8,
-      description: 'Shown on desktop (and on mobile if Mobile text is empty)',
-      hidden: ({ parent }) => parent?.mediaType !== 'text',
-      validation: (rule) =>
-        rule.custom((value, context) => {
-          const parent = context.parent as {
-            mediaType?: string
-            textMobile?: string
-          } | undefined
-          if (parent?.mediaType !== 'text') return true
-          if (!value?.trim() && !parent?.textMobile?.trim()) {
-            return 'Add desktop text and/or mobile text'
-          }
-          return true
-        }),
+      description:
+        'Optional. Shown as an overlay when visitors tap Text on this image/video. Leave empty to hide the Text button.',
+      hidden: ({ parent }) =>
+        parent?.mediaType !== 'image' && parent?.mediaType !== 'video',
     }),
     defineField({
       name: 'textMobile',
@@ -124,8 +110,9 @@ const projectBlock = defineType({
       type: 'text',
       rows: 8,
       description:
-        'Optional. If set, mobile shows this instead of desktop text — use for shorter or different paragraphs on small screens.',
-      hidden: ({ parent }) => parent?.mediaType !== 'text',
+        'Optional. If set, mobile shows this instead of Text — use for shorter or different paragraphs on small screens.',
+      hidden: ({ parent }) =>
+        parent?.mediaType !== 'image' && parent?.mediaType !== 'video',
     }),
   ],
   preview: {
@@ -134,12 +121,10 @@ const projectBlock = defineType({
       displayMode: 'displayMode',
       caption: 'caption',
       text: 'text',
-      textMobile: 'textMobile',
       media: 'image',
     },
-    prepare: ({ mediaType, displayMode, caption, text, textMobile, media }) => {
-      const typeLabel =
-        mediaType === 'video' ? 'Video' : mediaType === 'text' ? 'Text' : 'Image'
+    prepare: ({ mediaType, displayMode, caption, text, media }) => {
+      const typeLabel = mediaType === 'video' ? 'Video' : 'Image'
       const modeLabel =
         displayMode === 'portrait'
           ? 'Portrait'
@@ -148,19 +133,13 @@ const projectBlock = defineType({
             : displayMode === 'landscape'
               ? 'Landscape'
               : null
-      const subtitle =
-        mediaType === 'text'
-          ? (text || textMobile || '').slice(0, 60)
-          : [modeLabel, caption].filter(Boolean).join(' · ') || typeLabel
+      const subtitle = [modeLabel, caption, text ? 'Has text' : null]
+        .filter(Boolean)
+        .join(' · ')
       return {
         title: typeLabel,
-        subtitle,
-        media:
-          mediaType === 'text'
-            ? DocumentTextIcon
-            : mediaType === 'video'
-              ? PlayIcon
-              : media || ImageIcon,
+        subtitle: subtitle || typeLabel,
+        media: mediaType === 'video' ? PlayIcon : media || ImageIcon,
       }
     },
   },

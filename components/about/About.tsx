@@ -14,6 +14,11 @@ export type AboutProjectItem = {
   image?: SanityImageField | null
 }
 
+export type AboutData = {
+  _id?: string
+  tagline?: string | null
+}
+
 const CONTACT_LINKS = [
   { label: 'Comissions', href: 'mailto:hello@oficinasatelite.com' },
   { label: 'Press', href: 'mailto:press@oficinasatelite.com' },
@@ -24,7 +29,16 @@ function isDesktopViewport() {
   return typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches
 }
 
-export default function About({ projects }: { projects: AboutProjectItem[] }) {
+export default function About({
+  about,
+  projects,
+}: {
+  about?: AboutData | null
+  projects: AboutProjectItem[]
+}) {
+  const tagline =
+    about?.tagline?.trim() ||
+    'is an architecture studio based in Barcelona, Spain.'
   const { leaveAbout } = useSiteTransition()
   const [activeId, setActiveId] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement | null>(null)
@@ -93,7 +107,7 @@ export default function About({ projects }: { projects: AboutProjectItem[] }) {
   }, [projects.length])
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-white text-black">
+    <div className="relative h-[100dvh] w-full overflow-hidden bg-[#DEDEDE] text-black">
         {/* Background: stacked project images crossfade on hover / mobile scroll */}
         <div className="pointer-events-none absolute inset-0" aria-hidden>
           {projects.map((project) => {
@@ -124,9 +138,14 @@ export default function About({ projects }: { projects: AboutProjectItem[] }) {
         <div className="relative flex h-full w-full flex-col px-5 py-5 md:px-7 md:py-8">
           <div className="relative flex min-h-0 flex-1 flex-col md:flex-row md:items-stretch md:justify-between md:gap-10">
             {/* Desktop left column */}
-            <div className="relative hidden min-h-0 shrink-0 flex-col md:flex md:h-full md:w-[34%] md:max-w-[28rem] 4xl:max-w-[52rem] 4xl:top-15 4xl:left-10">
+            <div className="relative hidden min-h-0 shrink-0 flex-col md:flex md:h-full md:w-[48%] md:max-w-[42rem] 4xl:max-w-[72rem] 4xl:top-15 4xl:left-10">
               {/* Spacer matching logo size so intro stays below the overlaid logo */}
               <div className="h-4 4xl:h-10" aria-hidden />
+              {tagline ? (
+                <p className="mt-4 max-w-[38rem] whitespace-pre-line text-2xl leading-5 tracking-wide text-white mix-blend-difference 4xl:max-w-[68rem] 4xl:text-5xl 4xl:leading-15">
+                  {tagline}
+                </p>
+              ) : null}
 
               <div className="mt-auto flex flex-col gap-0 pt-10 text-sm tracking-wide text-white mix-blend-difference 4xl:pb-12 4xl:pl-5 4xl:text-4xl">
                 {CONTACT_LINKS.map((link) => (
@@ -141,6 +160,12 @@ export default function About({ projects }: { projects: AboutProjectItem[] }) {
               ref={scrollRef}
               className="about-projects-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain md:ml-auto md:mr-10 md:h-full md:w-[38%] md:max-w-[34rem] md:shrink-0 md:pr-4 4xl:max-w-[50rem]"
             >
+              {tagline ? (
+                <p className="max-w-[25rem] pt-10 text-3xl leading-8 tracking-wide text-white mix-blend-difference md:hidden">
+                  {tagline}
+                </p>
+              ) : null}
+
               <ul className="mt-8 flex flex-col gap-3 pb-24 text-white mix-blend-difference md:mt-0 md:gap-4 md:pb-4">
                 {projects.map((project, index) => {
                   const title = (project.title || 'Untitled')
@@ -206,7 +231,7 @@ export default function About({ projects }: { projects: AboutProjectItem[] }) {
           type="button"
           aria-label="Close"
           onClick={leaveAbout}
-          className="absolute right-5 top-5 z-50 shrink-0 text-black hover:opacity-60 md:right-7 md:top-8"
+          className="absolute right-5 top-5 z-50 shrink-0 text-white mix-blend-difference hover:opacity-60 md:right-7 md:top-8"
         >
           <svg
             width="24"

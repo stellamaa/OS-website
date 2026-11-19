@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 
-import osLogo from '@/public/assets/og-logo.svg'
+import osLogo from '@/public/assets/os-logo.png'
 import { imageSrc, type SanityImageField } from '@/sanity/lib/image'
 
 export type LandingPageData = {

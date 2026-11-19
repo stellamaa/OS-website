@@ -1,6 +1,6 @@
 import Image from 'next/image'
 
-import logo from '@/public/assets/os-logo-long.svg'
+import logo from '@/public/assets/wordmark.png'
 
 export default function OficinaSateliteLogo({
   className = '',
