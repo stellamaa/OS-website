@@ -96,23 +96,27 @@ const projectBlock = defineType({
     }),
     defineField({
       name: 'text',
-      title: 'Text',
+      title: 'Text (deprecated)',
       type: 'text',
       rows: 8,
-      description:
-        'Optional. Shown as an overlay when visitors tap Text on this image/video. Leave empty to hide the Text button.',
-      hidden: ({ parent }) =>
-        parent?.mediaType !== 'image' && parent?.mediaType !== 'video',
+      deprecated: {
+        reason: 'Use the project-level Text field instead. This will be removed later.',
+      },
+      readOnly: true,
+      hidden: ({ value }) => value === undefined,
+      initialValue: undefined,
     }),
     defineField({
       name: 'textMobile',
-      title: 'Text (mobile)',
+      title: 'Text mobile (deprecated)',
       type: 'text',
       rows: 8,
-      description:
-        'Optional. If set, mobile shows this instead of Text — use for shorter or different paragraphs on small screens.',
-      hidden: ({ parent }) =>
-        parent?.mediaType !== 'image' && parent?.mediaType !== 'video',
+      deprecated: {
+        reason: 'Use the project-level Text (mobile) field instead. This will be removed later.',
+      },
+      readOnly: true,
+      hidden: ({ value }) => value === undefined,
+      initialValue: undefined,
     }),
   ],
   preview: {
@@ -120,10 +124,9 @@ const projectBlock = defineType({
       mediaType: 'mediaType',
       displayMode: 'displayMode',
       caption: 'caption',
-      text: 'text',
       media: 'image',
     },
-    prepare: ({ mediaType, displayMode, caption, text, media }) => {
+    prepare: ({ mediaType, displayMode, caption, media }) => {
       const typeLabel = mediaType === 'video' ? 'Video' : 'Image'
       const modeLabel =
         displayMode === 'portrait'
@@ -133,9 +136,7 @@ const projectBlock = defineType({
             : displayMode === 'landscape'
               ? 'Landscape'
               : null
-      const subtitle = [modeLabel, caption, text ? 'Has text' : null]
-        .filter(Boolean)
-        .join(' · ')
+      const subtitle = [modeLabel, caption].filter(Boolean).join(' · ')
       return {
         title: typeLabel,
         subtitle: subtitle || typeLabel,

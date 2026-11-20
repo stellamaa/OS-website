@@ -21,9 +21,6 @@ export type ProjectBlock = {
   mediaType?: 'image' | 'video' | 'text' | 'spacer25' | 'spacer50' | null
   displayMode?: DisplayMode | null
   caption?: string | null
-  /** Overlay copy for this image/video — opens via the Text button */
-  text?: string | null
-  textMobile?: string | null
   image?: SanityImageField | null
   videoUrl?: string | null
   videoWidth?: number | null
@@ -98,6 +95,8 @@ export type ProjectDetailData = {
   _id: string
   title?: string | null
   slug?: string | null
+  text?: string | null
+  textMobile?: string | null
   blocks?: ProjectBlock[] | null
 }
 
@@ -112,10 +111,12 @@ function isCountedMedia(block: ProjectBlock) {
   return blockIsValid(block)
 }
 
-function blockOverlayText(block: ProjectBlock | undefined, isDesktop: boolean) {
-  if (!block) return ''
-  const desktop = block.text?.trim() || ''
-  const mobile = block.textMobile?.trim() || ''
+function projectOverlayText(
+  project: ProjectDetailData,
+  isDesktop: boolean,
+) {
+  const desktop = project.text?.trim() || ''
+  const mobile = project.textMobile?.trim() || ''
   return isDesktop ? desktop || mobile : mobile || desktop
 }
 
@@ -217,13 +218,8 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
   const activeCaption = activeBlock?.caption?.trim() || ''
   const projectName = project.title || ''
   const mediaIndex = mediaBlocks.findIndex((block) => block._key === activeBlock?._key)
-  const activeOverlayText = blockOverlayText(activeBlock, isDesktop)
-  const hasOverlayText = Boolean(activeOverlayText)
-
-  // Close the overlay when the active slide has no text
-  useEffect(() => {
-    if (!hasOverlayText) setTextOpen(false)
-  }, [hasOverlayText, activeBlock?._key])
+  const overlayText = projectOverlayText(project, isDesktop)
+  const hasOverlayText = Boolean(overlayText)
 
   if (blocks.length === 0) {
     return (
@@ -275,7 +271,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
                 : 'max-w-md whitespace-pre-line text-left text-sm leading-5 tracking-wide text-white'
             }
           >
-            {activeOverlayText}
+            {overlayText}
           </p>
         </div>
       ) : null}

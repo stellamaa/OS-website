@@ -75,14 +75,14 @@ export const projectBySlugQuery = /* groq */ `
     _id,
     title,
     "slug": slug.current,
+    text,
+    textMobile,
     blocks[]{
       _key,
       _type,
       mediaType,
       displayMode,
       caption,
-      text,
-      textMobile,
       image{
         alt,
         hotspot,
