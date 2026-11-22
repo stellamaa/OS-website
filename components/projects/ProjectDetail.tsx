@@ -262,17 +262,42 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
         </div>
       ) : null}
 
+      {/* Desktop: fixed mix-blend overlay on the image */}
       {textOpen && hasOverlayText ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-16 z-20 px-8 mix-blend-difference md:bottom-20 md:left-7 md:right-auto md:px-0 4xl:bottom-28 4xl:left-15">
-          <p
-            className={
-              isDesktop
-                ? 'max-w-[50rem] whitespace-pre-line text-left text-base leading-[1.3] tracking-wide text-white 4xl:max-w-[95rem] 4xl:text-4xl 4xl:leading-13'
-                : 'max-w-md whitespace-pre-line text-left text-sm leading-5 tracking-wide text-white'
-            }
-          >
+        <div className="pointer-events-none absolute inset-x-0 bottom-16 z-20 hidden px-8 mix-blend-difference md:bottom-20 md:left-7 md:right-auto md:block md:px-0 4xl:bottom-28 4xl:left-15">
+          <p className="max-w-[50rem] whitespace-pre-line text-left text-base leading-[1.3] tracking-wide text-white 4xl:max-w-[95rem] 4xl:text-4xl 4xl:leading-13">
             {overlayText}
           </p>
+        </div>
+      ) : null}
+
+      {/* Mobile: full white text page */}
+      {textOpen && hasOverlayText ? (
+        <div className="absolute inset-0 z-40 flex flex-col bg-white text-black md:hidden">
+          <div className="flex shrink-0 items-center justify-end gap-2 px-5 pt-5">
+            <button
+              type="button"
+              aria-pressed
+              aria-label="Hide text"
+              onClick={() => setTextOpen(false)}
+              className="text-xs tracking-wide hover:opacity-60"
+            >
+              Text
+            </button>
+            <button
+              type="button"
+              aria-label="Close text"
+              onClick={() => setTextOpen(false)}
+              className="text-xs leading-none tracking-wide hover:opacity-60"
+            >
+              ×
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-10 pt-6">
+            <p className="whitespace-pre-line text-left text-sm leading-5 tracking-wide">
+              {overlayText}
+            </p>
+          </div>
         </div>
       ) : null}
 
@@ -295,7 +320,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
                     type="button"
                     aria-label="Close text"
                     onClick={() => setTextOpen(false)}
-                    className="text-xs leading-none tracking-wide text-white hover:opacity-60 md:text-sm 4xl:text-4xl"
+                    className="hidden text-xs leading-none tracking-wide text-white hover:opacity-60 md:inline md:text-sm 4xl:text-4xl"
                   >
                     ×
                   </button>
