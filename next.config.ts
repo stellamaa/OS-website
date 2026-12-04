@@ -10,6 +10,8 @@ const isPagesBuild = process.env.GITHUB_PAGES === "true" || Boolean(basePath);
 const nextConfig: NextConfig = {
   ...(isPagesBuild ? { output: "export" as const } : {}),
   trailingSlash: true,
+  // Hide the N badge — it sits on top of the project image counter
+  devIndicators: false,
   ...(basePath ? { basePath, assetPrefix: basePath } : {}),
   images: {
     // GitHub Pages has no image optimizer; keep unoptimized locally too for parity.

@@ -6,10 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import AboutLink from '@/components/AboutLink'
 import AutoPlayVideo from '@/components/AutoPlayVideo'
-import {
-  SITE_TRANSITIONS_ENABLED,
-  useSiteTransition,
-} from '@/components/SiteTransition'
+import { useSiteTransition } from '@/components/SiteTransition'
 import osLogo from '@/public/assets/os-logo.png'
 import { imageSrc, type SanityImageField } from '@/sanity/lib/image'
 
@@ -96,7 +93,6 @@ export type ProjectDetailData = {
   title?: string | null
   slug?: string | null
   text?: string | null
-  textMobile?: string | null
   blocks?: ProjectBlock[] | null
 }
 
@@ -109,15 +105,6 @@ function blockIsValid(block: ProjectBlock) {
 
 function isCountedMedia(block: ProjectBlock) {
   return blockIsValid(block)
-}
-
-function projectOverlayText(
-  project: ProjectDetailData,
-  isDesktop: boolean,
-) {
-  const desktop = project.text?.trim() || ''
-  const mobile = project.textMobile?.trim() || ''
-  return isDesktop ? desktop || mobile : mobile || desktop
 }
 
 function objectPositionFromHotspot(hotspot?: { x?: number; y?: number } | null) {
@@ -140,33 +127,15 @@ function useIsDesktop() {
 }
 
 export default function ProjectDetail({ project }: { project: ProjectDetailData }) {
-  const { projectChromeFlight, leaveProject } = useSiteTransition()
+  const { leaveProject } = useSiteTransition()
   const blocks = (project.blocks ?? []).filter(blockIsValid)
   const mediaBlocks = blocks.filter(isCountedMedia)
   const mediaTotal = mediaBlocks.length
   const firstMediaIndex = blocks.findIndex(isCountedMedia)
   const [activeIndex, setActiveIndex] = useState(firstMediaIndex >= 0 ? firstMediaIndex : 0)
   const [textOpen, setTextOpen] = useState(false)
-  const handoffChrome = SITE_TRANSITIONS_ENABLED && Boolean(projectChromeFlight)
-  const [entered, setEntered] = useState(!SITE_TRANSITIONS_ENABLED || handoffChrome)
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const isDesktop = useIsDesktop()
-
-  // Soft fade on direct loads; skip when title/counter are already falling from home
-  useEffect(() => {
-    if (!SITE_TRANSITIONS_ENABLED || handoffChrome) {
-      setEntered(true)
-      return
-    }
-    let inner = 0
-    const outer = requestAnimationFrame(() => {
-      inner = requestAnimationFrame(() => setEntered(true))
-    })
-    return () => {
-      cancelAnimationFrame(outer)
-      cancelAnimationFrame(inner)
-    }
-  }, [handoffChrome])
 
   const updateActiveFromScroll = useCallback(() => {
     const root = scrollRef.current
@@ -218,7 +187,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
   const activeCaption = activeBlock?.caption?.trim() || ''
   const projectName = project.title || ''
   const mediaIndex = mediaBlocks.findIndex((block) => block._key === activeBlock?._key)
-  const overlayText = projectOverlayText(project, isDesktop)
+  const overlayText = project.text?.trim() || ''
   const hasOverlayText = Boolean(overlayText)
 
   if (blocks.length === 0) {
@@ -230,19 +199,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
   }
 
   return (
-    <div
-      className="relative h-[100dvh] w-full overflow-hidden bg-[#DEDEDE]"
-      style={
-        SITE_TRANSITIONS_ENABLED
-          ? {
-              opacity: entered || handoffChrome ? 1 : 0,
-              transition: handoffChrome
-                ? 'none'
-                : 'opacity 480ms cubic-bezier(0.33, 1, 0.68, 1)',
-            }
-          : undefined
-      }
-    >
+    <div className="relative h-[100dvh] w-full overflow-hidden bg-[#DEDEDE]">
       <Link
         href="/home"
         className="absolute left-4 top-5 z-30 text-xs tracking-wide text-white mix-blend-difference hover:opacity-60 md:left-7 md:top-8 md:text-sm 4xl:text-4xl 4xl:top-20 4xl:left-15"
@@ -251,21 +208,19 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
           leaveProject()
         }}
       >
-        Projects
+        All
       </Link>
 
-      {!handoffChrome ? (
-        <div className="absolute inset-x-0 top-5 z-20 flex justify-center mix-blend-difference md:top-8 4xl:top-10">
-          <AboutLink aria-label="About" className="hover:opacity-60">
-            <Image src={osLogo} alt="" priority className="h-5 w-auto md:h-[1.35rem] 4xl:h-10" />
-          </AboutLink>
-        </div>
-      ) : null}
+      <div className="absolute inset-x-0 top-5 z-20 flex justify-center mix-blend-difference md:top-8 4xl:top-10">
+        <AboutLink aria-label="About" className="hover:opacity-60">
+          <Image src={osLogo} alt="" priority className="h-5 w-auto md:h-[1.35rem] 4xl:h-10" />
+        </AboutLink>
+      </div>
 
       {/* Desktop: fixed mix-blend overlay on the image */}
       {textOpen && hasOverlayText ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-16 z-20 hidden px-8 mix-blend-difference md:bottom-20 md:left-7 md:right-auto md:block md:px-0 4xl:bottom-28 4xl:left-15">
-          <p className="max-w-[50rem] whitespace-pre-line text-left text-base leading-[1.3] tracking-wide text-white 4xl:max-w-[95rem] 4xl:text-4xl 4xl:leading-13">
+        <div className="pointer-events-none absolute inset-x-0 bottom-24 z-20 hidden px-8 mix-blend-difference md:bottom-28 md:left-7 md:right-auto md:block md:px-0 4xl:bottom-40 4xl:left-15">
+          <p className="w-[75%] whitespace-pre-line text-left text-base leading-[1.3] tracking-wide text-white 4xl:text-4xl 4xl:leading-13">
             {overlayText}
           </p>
         </div>
@@ -301,59 +256,46 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
         </div>
       ) : null}
 
-      {!handoffChrome ? (
-        <>
-          <div className="absolute bottom-2 left-4 z-20 max-w-[40%] mix-blend-difference md:bottom-3 md:left-7">
-            {hasOverlayText ? (
-              <div className="mb-1 flex items-center gap-2">
-                <button
-                  type="button"
-                  aria-pressed={textOpen}
-                  aria-label={textOpen ? 'Hide text' : 'Show text'}
-                  onClick={() => setTextOpen((open) => !open)}
-                  className="text-xs tracking-wide text-white hover:opacity-60 md:text-sm 4xl:text-4xl"
-                >
-                  Text
-                </button>
-                {textOpen ? (
-                  <button
-                    type="button"
-                    aria-label="Close text"
-                    onClick={() => setTextOpen(false)}
-                    className="hidden text-xs leading-none tracking-wide text-white hover:opacity-60 md:inline md:text-sm 4xl:text-4xl"
-                  >
-                    ×
-                  </button>
-                ) : null}
-              </div>
+      <div className="absolute bottom-5 left-4 z-30 max-w-[40%] mix-blend-difference md:bottom-8 md:left-7 4xl:bottom-20 4xl:left-15">
+        {hasOverlayText ? (
+          <div className="mb-1 flex items-center gap-2">
+            <button
+              type="button"
+              aria-pressed={textOpen}
+              aria-label={textOpen ? 'Hide text' : 'Show text'}
+              onClick={() => setTextOpen((open) => !open)}
+              className="text-xs tracking-wide text-white hover:opacity-60 md:text-sm 4xl:text-4xl"
+            >
+              Text
+            </button>
+            {textOpen ? (
+              <button
+                type="button"
+                aria-label="Close text"
+                onClick={() => setTextOpen(false)}
+                className="hidden text-xs leading-none tracking-wide text-white hover:opacity-60 md:inline md:text-sm 4xl:text-4xl"
+              >
+                ×
+              </button>
             ) : null}
-            <span className="pointer-events-none block text-xs tracking-wide text-white md:text-sm 4xl:text-4xl">
-              {projectName}
-            </span>
           </div>
+        ) : null}
+        <span className="pointer-events-none block text-xs tracking-wide text-white md:text-sm 4xl:text-4xl">
+          {projectName}
+        </span>
+      </div>
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-2 z-20 flex justify-center px-16 mix-blend-difference md:bottom-3">
-            <span className="block text-center text-xs tracking-wide text-white 4xl:text-4xl md:text-sm">
-              {activeCaption}
-            </span>
-          </div>
+      <div className="pointer-events-none absolute inset-x-0 bottom-5 z-30 flex justify-center px-20 mix-blend-difference md:bottom-8 4xl:bottom-20">
+        <span className="block text-center text-xs tracking-wide text-white md:text-sm 4xl:text-4xl">
+          {activeCaption}
+        </span>
+      </div>
 
-          <div className="pointer-events-none absolute bottom-2 right-4 z-20 mix-blend-difference md:bottom-3 md:right-7">
-            <span className="text-xs tracking-wide text-white md:text-sm 4xl:text-4xl">
-              {mediaIndex + 1}/{mediaTotal}
-            </span>
-          </div>
-        </>
-      ) : null}
-
-      {/* Caption can appear while title/counter are still in the flying handoff */}
-      {handoffChrome && activeCaption ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-2 z-20 flex justify-center px-16 mix-blend-difference md:bottom-3">
-          <span className="block text-center text-xs tracking-wide text-white 4xl:text-4xl md:text-sm">
-            {activeCaption}
-          </span>
-        </div>
-      ) : null}
+      <div className="pointer-events-none absolute bottom-5 right-16 z-30 mix-blend-difference md:bottom-8 md:right-16 4xl:bottom-20 4xl:right-20">
+        <span className="block text-xs tracking-wide text-white md:text-sm 4xl:text-4xl">
+          {mediaIndex >= 0 ? mediaIndex + 1 : 1}/{mediaTotal}
+        </span>
+      </div>
 
       <div
         ref={scrollRef}

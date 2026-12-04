@@ -4,7 +4,7 @@ import project from './sanity/schemas/project-schema'
 import projectBlock from './sanity/schemas/project-block-schema'
 import about from './sanity/schemas/about-schema'
 import aboutProject from './sanity/schemas/about-project-schema'
-import landing from './sanity/schemas/landing-schema'
+import landing, { landingMedia } from './sanity/schemas/landing-schema'
 import home, { homeSlide } from './sanity/schemas/home-schema'
 import { structure } from './sanity/structure'
 
@@ -23,6 +23,7 @@ const config = defineConfig({
       project,
       about,
       aboutProject,
+      landingMedia,
       landing,
       homeSlide,
       home,

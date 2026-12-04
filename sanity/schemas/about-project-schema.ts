@@ -8,6 +8,13 @@ const aboutProject = defineType({
   icon: DocumentsIcon,
   fields: [
     defineField({
+      name: 'number',
+      title: 'Number',
+      type: 'string',
+      description:
+        'Optional label shown before the title (e.g. 001). Leave empty to use the automatic list order number.',
+    }),
+    defineField({
       name: 'title',
       title: 'Title',
       type: 'string',
@@ -41,9 +48,15 @@ const aboutProject = defineType({
   preview: {
     select: {
       title: 'title',
+      number: 'number',
       subtitle: 'description',
       media: 'image',
     },
+    prepare: ({ title, number, subtitle, media }) => ({
+      title: number ? `${number}: ${title || 'Untitled'}` : title || 'Untitled',
+      subtitle,
+      media,
+    }),
   },
 })
 

@@ -9,6 +9,7 @@ import OficinaSateliteLogo from './OficinaSateliteLogo'
 
 export type AboutProjectItem = {
   _id: string
+  number?: string | null
   title?: string | null
   description?: string | null
   image?: SanityImageField | null
@@ -142,7 +143,7 @@ export default function About({
               {/* Spacer matching logo size so intro stays below the overlaid logo */}
               <div className="h-4 4xl:h-10" aria-hidden />
               {tagline ? (
-                <p className="mt-4 max-w-[38rem] whitespace-pre-line text-2xl leading-5 tracking-wide text-white mix-blend-difference 4xl:max-w-[68rem] 4xl:text-5xl 4xl:leading-15">
+                <p className="mt-4 max-w-[50rem] whitespace-pre-line text-base leading-[1.3] tracking-wide text-white mix-blend-difference 4xl:max-w-[95rem] 4xl:text-4xl 4xl:leading-13">
                   {tagline}
                 </p>
               ) : null}
@@ -161,15 +162,16 @@ export default function About({
               className="about-projects-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain md:ml-auto md:mr-10 md:h-full md:w-[38%] md:max-w-[34rem] md:shrink-0 md:pr-4 4xl:max-w-[50rem]"
             >
               {tagline ? (
-                <p className="max-w-[25rem] pt-10 text-3xl leading-8 tracking-wide text-white mix-blend-difference md:hidden">
+                <p className="max-w-md pt-10 text-sm leading-5 tracking-wide text-white mix-blend-difference md:hidden">
                   {tagline}
                 </p>
               ) : null}
 
               <ul className="mt-8 flex flex-col gap-3 pb-24 text-white mix-blend-difference md:mt-0 md:gap-4 md:pb-4">
                 {projects.map((project, index) => {
-                  const title = (project.title || 'Untitled')
-                  const projectNumber = String(index + 1).padStart(3, '0')
+                  const title = project.title || 'Untitled'
+                  const projectNumber =
+                    project.number?.trim() || String(index + 1).padStart(3, '0')
 
                   return (
                     <li key={project._id} data-project-id={project._id}>

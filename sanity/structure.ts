@@ -6,6 +6,7 @@ const HIDDEN_TYPES = [
   ...SINGLETONS,
   'aboutProject',
   'homeSlide',
+  'landingMedia',
   'projectBlock',
 ]
 

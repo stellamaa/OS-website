@@ -9,7 +9,7 @@ type AboutLinkProps = Omit<ComponentProps<typeof Link>, 'href'> & {
   href?: ComponentProps<typeof Link>['href']
 }
 
-/** OS mark — reveals About by sliding the current page down. */
+/** OS mark — navigates to About with a page crossfade. */
 export default function AboutLink({
   children,
   onClick,

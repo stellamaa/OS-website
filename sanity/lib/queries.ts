@@ -8,6 +8,7 @@ export const aboutQuery = /* groq */ `
 export const aboutProjectsQuery = /* groq */ `
   *[_type == "aboutProject"] | order(_createdAt desc) {
     _id,
+    number,
     title,
     description,
     image{
@@ -27,6 +28,26 @@ export const landingQuery = /* groq */ `
     _id,
     title,
     enterText,
+    "media": media[]{
+      _key,
+      mediaType,
+      image{
+        alt,
+        hotspot,
+        crop,
+        asset,
+        "url": asset->url,
+        "width": asset->metadata.dimensions.width,
+        "height": asset->metadata.dimensions.height
+      },
+      "videoUrl": video.asset->url,
+      poster{
+        alt,
+        hotspot,
+        asset,
+        "url": asset->url
+      }
+    },
     heroImage{
       alt,
       hotspot,
@@ -76,7 +97,6 @@ export const projectBySlugQuery = /* groq */ `
     title,
     "slug": slug.current,
     text,
-    textMobile,
     blocks[]{
       _key,
       _type,
