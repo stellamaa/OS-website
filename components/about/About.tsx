@@ -159,15 +159,15 @@ export default function About({
 
             <div
               ref={scrollRef}
-              className="about-projects-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain md:ml-auto md:mr-10 md:h-full md:w-[38%] md:max-w-[34rem] md:shrink-0 md:pr-4 4xl:max-w-[50rem]"
+              className="about-projects-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain text-white mix-blend-difference md:ml-auto md:mr-10 md:h-full md:w-[38%] md:max-w-[34rem] md:shrink-0 md:pr-4 4xl:max-w-[50rem]"
             >
               {tagline ? (
-                <p className="max-w-md pt-10 text-sm leading-5 tracking-wide text-white mix-blend-difference md:hidden">
+                <p className="max-w-md pt-10 text-sm leading-5 tracking-wide md:hidden">
                   {tagline}
                 </p>
               ) : null}
 
-              <ul className="mt-8 flex flex-col gap-3 pb-24 text-white mix-blend-difference md:mt-0 md:gap-4 md:pb-4">
+              <ul className="mt-8 flex flex-col gap-3 pb-24 md:mt-0 md:gap-4 md:pb-4">
                 {projects.map((project, index) => {
                   const title = project.title || 'Untitled'
                   const projectNumber =
