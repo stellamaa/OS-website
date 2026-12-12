@@ -22,6 +22,20 @@ body {
   color: var(--foreground);
   font-family: var(--font-neue-haas), Arial, Helvetica, sans-serif;
   font-weight: 500;
+  cursor: default;
+}
+
+/* Arrow by default; pointer only on real controls */
+a[href],
+button:not(:disabled),
+[role='button'],
+summary {
+  cursor: pointer;
+}
+
+input:not([type='button']):not([type='submit']):not([type='reset']),
+textarea {
+  cursor: text;
 }
 
 .map-gallery-scroll,

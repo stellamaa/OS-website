@@ -143,7 +143,7 @@ export default function About({
               {/* Spacer matching logo size so intro stays below the overlaid logo */}
               <div className="h-4 4xl:h-10" aria-hidden />
               {tagline ? (
-                <p className="mt-4 max-w-[50rem] whitespace-pre-line text-base leading-[1.3] tracking-wide text-white mix-blend-difference 4xl:max-w-[95rem] 4xl:text-4xl 4xl:leading-13">
+                <p className="mt-4 max-w-[50rem] cursor-default whitespace-pre-line text-base leading-[1.3] tracking-wide text-white mix-blend-difference 4xl:max-w-[95rem] 4xl:text-4xl 4xl:leading-13">
                   {tagline}
                 </p>
               ) : null}
@@ -162,7 +162,7 @@ export default function About({
               className="about-projects-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain text-white mix-blend-difference md:ml-auto md:mr-10 md:h-full md:w-[38%] md:max-w-[34rem] md:shrink-0 md:pr-4 4xl:max-w-[50rem]"
             >
               {tagline ? (
-                <p className="max-w-md pt-10 text-sm leading-5 tracking-wide md:hidden">
+                <p className="max-w-md cursor-default pt-10 text-sm leading-5 tracking-wide md:hidden">
                   {tagline}
                 </p>
               ) : null}
@@ -174,35 +174,28 @@ export default function About({
                     project.number?.trim() || String(index + 1).padStart(3, '0')
 
                   return (
-                    <li key={project._id} data-project-id={project._id}>
-                      <button
-                        type="button"
-                        className="w-full cursor-default text-left"
-                        onMouseEnter={() => {
-                          if (isDesktopViewport()) setActiveId(project._id)
-                        }}
-                        onMouseLeave={() => {
-                          if (isDesktopViewport()) setActiveId(null)
-                        }}
-                        onFocus={() => {
-                          if (isDesktopViewport()) setActiveId(project._id)
-                        }}
-                        onBlur={() => {
-                          if (isDesktopViewport()) setActiveId(null)
-                        }}
-                      >
-                        <div className="text-sm font-medium tracking-wide md:text-sm 4xl:text-4xl">
-                          {projectNumber}:
-                        </div>
-                        <div className="mt-0 text-sm font-medium tracking-wide md:text-sm 4xl:text-4xl">
-                          {title}
-                        </div>
-                        {project.description ? (
-                          <p className="mt-0 w-[16rem] whitespace-pre-line text-sm leading-4 tracking-wide md:w-[25rem] md:text-sm md:leading-4 4xl:w-[36rem] 4xl:text-4xl 4xl:leading-9">
-                            {project.description}
-                          </p>
-                        ) : null}
-                      </button>
+                    <li
+                      key={project._id}
+                      data-project-id={project._id}
+                      className="cursor-default"
+                      onMouseEnter={() => {
+                        if (isDesktopViewport()) setActiveId(project._id)
+                      }}
+                      onMouseLeave={() => {
+                        if (isDesktopViewport()) setActiveId(null)
+                      }}
+                    >
+                      <div className="text-sm font-medium tracking-wide md:text-sm 4xl:text-4xl">
+                        {projectNumber}:
+                      </div>
+                      <div className="mt-0 text-sm font-medium tracking-wide md:text-sm 4xl:text-4xl">
+                        {title}
+                      </div>
+                      {project.description ? (
+                        <p className="mt-0 w-[16rem] whitespace-pre-line text-sm leading-4 tracking-wide md:w-[25rem] md:text-sm md:leading-4 4xl:w-[36rem] 4xl:text-4xl 4xl:leading-9">
+                          {project.description}
+                        </p>
+                      ) : null}
                     </li>
                   )
                 })}

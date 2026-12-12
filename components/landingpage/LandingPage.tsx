@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from 'react'
 
 import AutoPlayVideo from '@/components/AutoPlayVideo'
 import { useSiteTransition } from '@/components/SiteTransition'
-import osLogo from '@/public/assets/os-logo.png'
 import { imageSrc, type SanityImageField } from '@/sanity/lib/image'
 
 export type LandingMediaItem = {
@@ -102,15 +101,6 @@ export default function LandingPage({ landing }: { landing: LandingPageData | nu
           sizes="100vw"
         />
       ) : null}
-
-      <div className="pointer-events-none absolute inset-x-0 top-5 z-10 flex justify-center mix-blend-difference md:top-8 4xl:top-10 ">
-        <Image
-          src={osLogo}
-          alt="OS"
-          priority
-          className="h-5 w-auto md:h-[1.35rem] 4xl:h-10"
-        />
-      </div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-[5%] z-10 flex justify-center px-6">
         <p className="text-center text-[11px] tracking-wide text-white md:text-xs 4xl:text-2xl">
