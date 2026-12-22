@@ -108,7 +108,7 @@ export default function About({
   }, [projects.length])
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-[#DEDEDE] text-black">
+    <div className="relative isolate h-[100dvh] w-full overflow-hidden bg-white text-black">
         {/* Background: stacked project images crossfade on hover / mobile scroll */}
         <div className="pointer-events-none absolute inset-0" aria-hidden>
           {projects.map((project) => {
@@ -117,7 +117,7 @@ export default function About({
             return (
               <div
                 key={project._id}
-                className="absolute inset-0 transition-opacity duration-500 ease-in-out"
+                className="blend-backdrop absolute inset-0 transition-opacity duration-500 ease-in-out"
                 style={{ opacity: activeId === project._id ? 1 : 0 }}
               >
                 <Image
@@ -131,7 +131,7 @@ export default function About({
             )
           })}
           <div
-            className="absolute inset-0 bg-white/35 transition-opacity duration-500 ease-in-out md:bg-white/25"
+            className="blend-backdrop absolute inset-0 bg-white/35 transition-opacity duration-500 ease-in-out md:bg-white/25"
             style={{ opacity: activeId ? 1 : 0 }}
           />
         </div>
@@ -142,18 +142,20 @@ export default function About({
             <div className="relative hidden min-h-0 shrink-0 flex-col md:flex md:h-full md:w-[48%] md:max-w-[42rem] 4xl:max-w-[72rem] 4xl:top-15 4xl:left-10">
               {/* Spacer matching logo size so intro stays below the overlaid logo */}
               <div className="h-4 4xl:h-10" aria-hidden />
-              {tagline ? (
-                <p className="mt-4 max-w-[50rem] cursor-default whitespace-pre-line text-base leading-[1.3] tracking-wide text-white mix-blend-difference 4xl:max-w-[95rem] 4xl:text-4xl 4xl:leading-13">
-                  {tagline}
-                </p>
-              ) : null}
+              <div className="blend-difference flex min-h-0 flex-1 flex-col text-white">
+                {tagline ? (
+                  <p className="mt-4 max-w-[50rem] cursor-default whitespace-pre-line text-base leading-[1.3] tracking-wide 4xl:max-w-[95rem] 4xl:text-4xl 4xl:leading-13">
+                    {tagline}
+                  </p>
+                ) : null}
 
-              <div className="mt-auto flex flex-col gap-0 pt-10 text-sm tracking-wide text-white mix-blend-difference 4xl:pb-12 4xl:pl-5 4xl:text-4xl">
-                {CONTACT_LINKS.map((link) => (
-                  <a key={link.label} href={link.href} className="hover:opacity-60">
-                    {link.label}
-                  </a>
-                ))}
+                <div className="mt-auto flex flex-col gap-0 pt-10 text-sm tracking-wide 4xl:pb-12 4xl:pl-5 4xl:text-4xl">
+                  {CONTACT_LINKS.map((link) => (
+                    <a key={link.label} href={link.href} className="hover:opacity-60">
+                      {link.label}
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -204,7 +206,7 @@ export default function About({
           </div>
 
           {/* Mobile contacts */}
-          <div className="absolute bottom-5 left-5 z-10 flex flex-col gap-1 text-[11px] tracking-wide text-white mix-blend-difference md:hidden">
+          <div className="blend-difference absolute bottom-5 left-5 z-10 flex flex-col gap-1 text-[11px] tracking-wide text-white md:hidden">
             {CONTACT_LINKS.map((link) => (
               <a key={link.label} href={link.href} className="hover:opacity-60">
                 {link.label}
@@ -217,7 +219,7 @@ export default function About({
           type="button"
           aria-label="Back to home"
           onClick={leaveAbout}
-          className="absolute left-5 top-5 z-50 mix-blend-difference hover:opacity-60 md:left-7 md:top-8"
+          className="blend-difference absolute left-5 top-5 z-50 hover:opacity-60 md:left-7 md:top-8"
         >
           <OficinaSateliteLogo className="pointer-events-none" />
         </button>
@@ -226,7 +228,7 @@ export default function About({
           type="button"
           aria-label="Close"
           onClick={leaveAbout}
-          className="absolute right-5 top-5 z-50 shrink-0 text-white mix-blend-difference hover:opacity-60 md:right-7 md:top-8"
+          className="blend-difference absolute right-5 top-5 z-50 shrink-0 text-white hover:opacity-60 md:right-7 md:top-8"
         >
           <svg
             width="24"

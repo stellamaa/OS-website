@@ -6,8 +6,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 import AboutLink from '@/components/AboutLink'
 import AutoPlayVideo from '@/components/AutoPlayVideo'
+import OsLogo from '@/components/OsLogo'
 import { useSiteTransition } from '@/components/SiteTransition'
-import osLogo from '@/public/assets/os-logo.png'
 import { imageSrc, type SanityImageField } from '@/sanity/lib/image'
 
 export type HomeSlide = {
@@ -31,6 +31,23 @@ export type HomeData = {
 function slideHasMedia(slide: HomeSlide) {
   if (slide.mediaType === 'video') return Boolean(slide.videoUrl)
   return Boolean(slide.image?.asset || slide.image?.url)
+}
+
+const HOME_RETURN_KEY = 'os-home-return'
+
+function readStoredHomeReturn(): { scrollTop: number; slideIndex: number } | null {
+  try {
+    const raw = sessionStorage.getItem(HOME_RETURN_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as { scrollTop?: number; slideIndex?: number }
+    if (typeof parsed?.scrollTop !== 'number') return null
+    return {
+      scrollTop: parsed.scrollTop,
+      slideIndex: typeof parsed.slideIndex === 'number' ? parsed.slideIndex : 0,
+    }
+  } catch {
+    return null
+  }
 }
 
 export default function Home({ home }: { home: HomeData | null }) {
@@ -59,17 +76,83 @@ export default function Home({ home }: { home: HomeData | null }) {
   }, [total])
 
   useLayoutEffect(() => {
-    if (!homeScrollRestore || !scrollRef.current) return
-    const restore = homeScrollRestore
-    scrollRef.current.scrollTop = restore.scrollTop
-    setActiveIndex(restore.slideIndex)
-    clearHomeScrollRestore()
+    const restore = homeScrollRestore ?? readStoredHomeReturn()
+    const root = scrollRef.current
+    if (!restore || !root) return
 
-    requestAnimationFrame(() => {
-      if (!scrollRef.current) return
-      scrollRef.current.scrollTop = restore.scrollTop
+    let stopped = false
+    let frames = 0
+    let stable = 0
+    let lastHeight = -1
+    let raf = 0
+    let applied = false
+
+    const finish = () => {
+      if (stopped) return
+      stopped = true
+      cancelAnimationFrame(raf)
+      try {
+        sessionStorage.removeItem(HOME_RETURN_KEY)
+      } catch {
+        /* ignore */
+      }
+      clearHomeScrollRestore()
       updateActiveFromScroll()
+    }
+
+    const apply = () => {
+      const el = scrollRef.current
+      if (!el) return false
+      el.style.scrollSnapType = 'none'
+      el.scrollTop = restore.scrollTop
+      const max = el.scrollHeight - el.clientHeight
+      const locked = max + 2 >= restore.scrollTop && Math.abs(el.scrollTop - restore.scrollTop) < 2
+      if (locked) applied = true
+      return locked
+    }
+
+    setActiveIndex(restore.slideIndex)
+    apply()
+
+    const observer = new ResizeObserver(() => {
+      if (!stopped) apply()
     })
+    observer.observe(root)
+
+    const releaseOnInput = () => {
+      if (applied) finish()
+    }
+    root.addEventListener('wheel', releaseOnInput, { passive: true })
+    root.addEventListener('touchstart', releaseOnInput, { passive: true })
+
+    const tick = () => {
+      if (stopped) return
+      const el = scrollRef.current
+      const height = el?.scrollHeight ?? 0
+      const locked = apply()
+      if (locked && height === lastHeight) stable += 1
+      else stable = 0
+      lastHeight = height
+      frames += 1
+      // Safari lays out images late and then clamps or anchors scroll to the top
+      if ((locked && stable >= 10) || frames > 150) {
+        if (el) el.style.scrollSnapType = ''
+        observer.disconnect()
+        finish()
+        return
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+
+    return () => {
+      stopped = true
+      cancelAnimationFrame(raf)
+      observer.disconnect()
+      root.removeEventListener('wheel', releaseOnInput)
+      root.removeEventListener('touchstart', releaseOnInput)
+      if (scrollRef.current) scrollRef.current.style.scrollSnapType = ''
+    }
   }, [homeScrollRestore, clearHomeScrollRestore, updateActiveFromScroll])
 
   useEffect(() => {
@@ -102,12 +185,7 @@ export default function Home({ home }: { home: HomeData | null }) {
     <div className="relative h-[100dvh] w-full overflow-hidden bg-black text-white">
       <div className="pointer-events-none absolute inset-x-0 top-5 z-20 flex justify-center mix-blend-difference md:top-8 4xl:top-10">
         <AboutLink aria-label="About" className="pointer-events-auto hover:opacity-60">
-          <Image
-            src={osLogo}
-            alt=""
-            priority
-            className="h-5 w-auto md:h-[1.35rem] 4xl:h-10"
-          />
+          <OsLogo className="h-5 w-auto md:h-[1.35rem] 4xl:h-10" />
         </AboutLink>
       </div>
 
@@ -125,7 +203,7 @@ export default function Home({ home }: { home: HomeData | null }) {
 
       <div
         ref={scrollRef}
-        className="h-full w-full snap-y snap-mandatory overflow-y-auto overscroll-none md:snap-none"
+        className="h-full w-full snap-y snap-mandatory overflow-y-auto overscroll-none [overflow-anchor:none] md:snap-none"
       >
         {slides.map((slide, index) => {
           const slug = slide.project?.slug

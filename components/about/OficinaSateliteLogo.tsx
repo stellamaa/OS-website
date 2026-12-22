@@ -1,6 +1,4 @@
-import Image from 'next/image'
-
-import logo from '@/public/assets/wordmark.png'
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
 
 export default function OficinaSateliteLogo({
   className = '',
@@ -8,10 +6,9 @@ export default function OficinaSateliteLogo({
   className?: string
 }) {
   return (
-    <Image
-      src={logo}
+    <img
+      src={`${basePath}/assets/os-logo-long.svg`}
       alt="OFICINASATELITE"
-      priority
       className={`block h-4 w-auto md:h-4 4xl:h-10 ${className}`}
     />
   )

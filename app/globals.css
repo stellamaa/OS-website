@@ -38,6 +38,26 @@ textarea {
   cursor: text;
 }
 
+/*
+ * Safari drops mix-blend-mode while a backdrop opacity fade runs, so white
+ * type flashes solid before the blend catches up. Keep both sides composited.
+ */
+.blend-difference {
+  mix-blend-mode: difference;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.blend-backdrop {
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: opacity;
+}
+
 .map-gallery-scroll,
 .about-projects-scroll {
   -ms-overflow-style: none !important;

@@ -213,6 +213,14 @@ export default function SiteTransition({ children }: { children: React.ReactNode
         scrollTop: chrome.scrollTop ?? 0,
         slideIndex: chrome.slideIndex ?? 0,
       }
+      try {
+        sessionStorage.setItem(
+          'os-home-return',
+          JSON.stringify(homeReturnRef.current),
+        )
+      } catch {
+        /* ignore */
+      }
       softNavigate(href)
     },
     [softNavigate],

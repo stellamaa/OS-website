@@ -6,8 +6,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import AboutLink from '@/components/AboutLink'
 import AutoPlayVideo from '@/components/AutoPlayVideo'
+import OsLogo from '@/components/OsLogo'
 import { useSiteTransition } from '@/components/SiteTransition'
-import osLogo from '@/public/assets/os-logo.png'
 import { imageSrc, type SanityImageField } from '@/sanity/lib/image'
 
 export type DisplayMode = 'landscape' | 'portrait' | 'irregular'
@@ -192,14 +192,14 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
 
   if (blocks.length === 0) {
     return (
-      <div className="flex h-[100dvh] w-full items-center justify-center bg-[#DEDEDE] text-black">
+      <div className="flex h-[100dvh] w-full items-center justify-center bg-white text-black">
         <p className="text-sm tracking-wide">Add page blocks in Sanity → Project</p>
       </div>
     )
   }
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-[#DEDEDE]">
+    <div className="relative h-[100dvh] w-full overflow-hidden bg-white">
       <Link
         href="/home"
         className="absolute left-4 top-5 z-30 text-xs tracking-wide text-white mix-blend-difference hover:opacity-60 md:left-7 md:top-8 md:text-sm 4xl:text-4xl 4xl:top-20 4xl:left-15"
@@ -213,7 +213,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
 
       <div className="absolute inset-x-0 top-5 z-20 flex justify-center mix-blend-difference md:top-8 4xl:top-10">
         <AboutLink aria-label="About" className="hover:opacity-60">
-          <Image src={osLogo} alt="" priority className="h-5 w-auto md:h-[1.35rem] 4xl:h-10" />
+          <OsLogo className="h-5 w-auto md:h-[1.35rem] 4xl:h-10" />
         </AboutLink>
       </div>
 
@@ -229,7 +229,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
       {/* Mobile: full white text page */}
       {textOpen && hasOverlayText ? (
         <div className="absolute inset-0 z-40 flex flex-col bg-white text-black md:hidden">
-          <div className="flex shrink-0 items-center justify-end gap-2 px-5 pt-5">
+          <div className="flex shrink-0 items-center justify-start gap-2 px-5 pt-5">
             <button
               type="button"
               aria-pressed
@@ -321,8 +321,8 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
                   mobileIrregular
                     ? 'relative w-full shrink-0 snap-start leading-none'
                     : mobileLandscape
-                      ? 'relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-[#DEDEDE] leading-none'
-                      : 'relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-[#DEDEDE]'
+                      ? 'relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-white leading-none'
+                      : 'relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-white'
                 }
               >
                 <ProjectVideo
@@ -393,7 +393,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
                 <section
                   key={block._key}
                   data-block-index={index}
-                  className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-[#DEDEDE] leading-none"
+                  className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-white leading-none"
                 >
                   {src ? (
                     <Image
@@ -416,7 +416,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
               <section
                 key={block._key}
                 data-block-index={index}
-                className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-[#DEDEDE] leading-none"
+                className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-white leading-none"
               >
                 {src ? (
                   <Image
@@ -440,7 +440,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
               <section
                 key={block._key}
                 data-block-index={index}
-                className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-[#DEDEDE]"
+                className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center bg-white"
               >
                 {src ? (
                   <Image
@@ -463,7 +463,7 @@ export default function ProjectDetail({ project }: { project: ProjectDetailData 
             <section
               key={block._key}
               data-block-index={index}
-              className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center overflow-hidden bg-[#DEDEDE]"
+              className="relative flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center justify-center overflow-hidden bg-white"
             >
               {src ? (
                 <Image
