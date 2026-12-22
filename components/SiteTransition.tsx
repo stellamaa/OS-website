@@ -7,33 +7,17 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState,
 } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 
 const FADE_MS = 280
 
-type HomeReturnState = {
-  scrollTop: number
-  slideIndex: number
-}
-
 type SiteTransitionValue = {
   goAbout: () => void
   leaveAbout: () => void
-  goProject: (
-    href: string,
-    chrome: {
-      title?: string
-      counter?: string
-      scrollTop?: number
-      slideIndex?: number
-    },
-  ) => void
+  goProject: (href: string) => void
   leaveProject: () => void
   softNavigate: (href: string) => void
-  homeScrollRestore: HomeReturnState | null
-  clearHomeScrollRestore: () => void
 }
 
 const SiteTransitionContext = createContext<SiteTransitionValue | null>(null)
@@ -86,19 +70,11 @@ export default function SiteTransition({ children }: { children: React.ReactNode
   const onAbout = isAboutPath(pathname)
   const onProject = isProjectPath(pathname)
 
-  const [homeScrollRestore, setHomeScrollRestore] = useState<HomeReturnState | null>(
-    null,
-  )
   const shellRef = useRef<HTMLDivElement | null>(null)
   const busyRef = useRef(false)
-  const homeReturnRef = useRef<HomeReturnState | null>(null)
   const overlayRef = useRef<HTMLElement | null>(null)
   const fadeTimerRef = useRef<number | null>(null)
   const pendingHrefRef = useRef<string | null>(null)
-
-  const clearHomeScrollRestore = useCallback(() => {
-    setHomeScrollRestore(null)
-  }, [])
 
   const clearFadeTimer = useCallback(() => {
     if (fadeTimerRef.current != null) {
@@ -200,27 +176,7 @@ export default function SiteTransition({ children }: { children: React.ReactNode
   }, [onAbout, softNavigate])
 
   const goProject = useCallback(
-    (
-      href: string,
-      chrome: {
-        title?: string
-        counter?: string
-        scrollTop?: number
-        slideIndex?: number
-      },
-    ) => {
-      homeReturnRef.current = {
-        scrollTop: chrome.scrollTop ?? 0,
-        slideIndex: chrome.slideIndex ?? 0,
-      }
-      try {
-        sessionStorage.setItem(
-          'os-home-return',
-          JSON.stringify(homeReturnRef.current),
-        )
-      } catch {
-        /* ignore */
-      }
+    (href: string) => {
       softNavigate(href)
     },
     [softNavigate],
@@ -228,8 +184,6 @@ export default function SiteTransition({ children }: { children: React.ReactNode
 
   const leaveProject = useCallback(() => {
     if (!onProject) return
-    const saved = homeReturnRef.current
-    if (saved) setHomeScrollRestore(saved)
     softNavigate('/home')
   }, [onProject, softNavigate])
 
@@ -245,18 +199,8 @@ export default function SiteTransition({ children }: { children: React.ReactNode
       goProject,
       leaveProject,
       softNavigate,
-      homeScrollRestore,
-      clearHomeScrollRestore,
     }),
-    [
-      goAbout,
-      leaveAbout,
-      goProject,
-      leaveProject,
-      softNavigate,
-      homeScrollRestore,
-      clearHomeScrollRestore,
-    ],
+    [goAbout, leaveAbout, goProject, leaveProject, softNavigate],
   )
 
   return (

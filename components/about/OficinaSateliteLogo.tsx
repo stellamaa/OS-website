@@ -7,7 +7,7 @@ export default function OficinaSateliteLogo({
 }) {
   return (
     <img
-      src={`${basePath}/assets/os-logo-long.svg`}
+      src={`${basePath}/assets/wordmark-black.svg`}
       alt="OFICINASATELITE"
       className={`block h-4 w-auto md:h-4 4xl:h-10 ${className}`}
     />

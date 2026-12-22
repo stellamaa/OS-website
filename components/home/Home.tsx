@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import AboutLink from '@/components/AboutLink'
 import AutoPlayVideo from '@/components/AutoPlayVideo'
@@ -33,25 +33,8 @@ function slideHasMedia(slide: HomeSlide) {
   return Boolean(slide.image?.asset || slide.image?.url)
 }
 
-const HOME_RETURN_KEY = 'os-home-return'
-
-function readStoredHomeReturn(): { scrollTop: number; slideIndex: number } | null {
-  try {
-    const raw = sessionStorage.getItem(HOME_RETURN_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as { scrollTop?: number; slideIndex?: number }
-    if (typeof parsed?.scrollTop !== 'number') return null
-    return {
-      scrollTop: parsed.scrollTop,
-      slideIndex: typeof parsed.slideIndex === 'number' ? parsed.slideIndex : 0,
-    }
-  } catch {
-    return null
-  }
-}
-
 export default function Home({ home }: { home: HomeData | null }) {
-  const { goProject, homeScrollRestore, clearHomeScrollRestore } = useSiteTransition()
+  const { goProject } = useSiteTransition()
   const slides = (home?.slides ?? []).filter(slideHasMedia)
   const total = slides.length
   const [activeIndex, setActiveIndex] = useState(0)
@@ -75,85 +58,10 @@ export default function Home({ home }: { home: HomeData | null }) {
     setActiveIndex(best)
   }, [total])
 
-  useLayoutEffect(() => {
-    const restore = homeScrollRestore ?? readStoredHomeReturn()
-    const root = scrollRef.current
-    if (!restore || !root) return
-
-    let stopped = false
-    let frames = 0
-    let stable = 0
-    let lastHeight = -1
-    let raf = 0
-    let applied = false
-
-    const finish = () => {
-      if (stopped) return
-      stopped = true
-      cancelAnimationFrame(raf)
-      try {
-        sessionStorage.removeItem(HOME_RETURN_KEY)
-      } catch {
-        /* ignore */
-      }
-      clearHomeScrollRestore()
-      updateActiveFromScroll()
-    }
-
-    const apply = () => {
-      const el = scrollRef.current
-      if (!el) return false
-      el.style.scrollSnapType = 'none'
-      el.scrollTop = restore.scrollTop
-      const max = el.scrollHeight - el.clientHeight
-      const locked = max + 2 >= restore.scrollTop && Math.abs(el.scrollTop - restore.scrollTop) < 2
-      if (locked) applied = true
-      return locked
-    }
-
-    setActiveIndex(restore.slideIndex)
-    apply()
-
-    const observer = new ResizeObserver(() => {
-      if (!stopped) apply()
-    })
-    observer.observe(root)
-
-    const releaseOnInput = () => {
-      if (applied) finish()
-    }
-    root.addEventListener('wheel', releaseOnInput, { passive: true })
-    root.addEventListener('touchstart', releaseOnInput, { passive: true })
-
-    const tick = () => {
-      if (stopped) return
-      const el = scrollRef.current
-      const height = el?.scrollHeight ?? 0
-      const locked = apply()
-      if (locked && height === lastHeight) stable += 1
-      else stable = 0
-      lastHeight = height
-      frames += 1
-      // Safari lays out images late and then clamps or anchors scroll to the top
-      if ((locked && stable >= 10) || frames > 150) {
-        if (el) el.style.scrollSnapType = ''
-        observer.disconnect()
-        finish()
-        return
-      }
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-
-    return () => {
-      stopped = true
-      cancelAnimationFrame(raf)
-      observer.disconnect()
-      root.removeEventListener('wheel', releaseOnInput)
-      root.removeEventListener('touchstart', releaseOnInput)
-      if (scrollRef.current) scrollRef.current.style.scrollSnapType = ''
-    }
-  }, [homeScrollRestore, clearHomeScrollRestore, updateActiveFromScroll])
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0
+    setActiveIndex(0)
+  }, [])
 
   useEffect(() => {
     const root = scrollRef.current
@@ -249,10 +157,7 @@ export default function Home({ home }: { home: HomeData | null }) {
                   aria-label={slide.title || slide.project?.title || 'Open project'}
                   onClick={(event) => {
                     event.preventDefault()
-                    goProject(href, {
-                      scrollTop: scrollRef.current?.scrollTop ?? 0,
-                      slideIndex: index,
-                    })
+                    goProject(href)
                   }}
                 >
                   {media}
